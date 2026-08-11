@@ -5,7 +5,7 @@
 
 ## 背景与目标
 
-为 skills-platform 新增「提示词库」模块：展示 267 个即插即用的中文 AI 专家角色提示词，支持浏览、搜索、分类筛选、分页、详情查看与一键复制。提示词数据来自开源项目 [jnMetaCode/agency-agents-zh](https://github.com/jnMetaCode/agency-agents-zh)（MIT 许可）。
+为 skills-platform 新增「提示词库」模块：展示即插即用的中文 AI 专家角色提示词（约 260+ 条），支持浏览、搜索、分类筛选、分页、详情查看与一键复制。提示词数据来自开源项目 [jnMetaCode/agency-agents-zh](https://github.com/jnMetaCode/agency-agents-zh)（MIT 许可）。
 
 功能形态参考 [ai.codefather.cn/prompt](https://ai.codefather.cn/prompt)（搜索 + 卡片列表 + 分页 + 复制），但**视觉风格完全沿用当前项目自己的 comic 设计系统**，参考站点仅作为功能参照。
 
@@ -13,10 +13,9 @@
 
 ### 源数据 jnMetaCode/agency-agents-zh
 
-- 267 个中文 AI 专家角色提示词，共约 314 个 `.md` 文件（含 README/CATALOG 等非提示词文件）
-- 结构：`<分类目录>/<名称>.md`，20 个英文分类目录：
-  academic / design / engineering / finance / game-development / gis / hr / integrations / legal / marketing / paid-media / product / project-management / sales / security / spatial-computing / specialized / strategy / supply-chain / support / testing
-- 每个文件 frontmatter 字段：`name`（中文名）、`description`（中文描述）、`emoji`、`color`
+- 官方描述 267 个中文 AI 专家角色提示词；实际 `.md` 文件约 288 个（259 个 `分类/<名称>.md` + 29 个嵌套 `分类/子目录/<名称>.md`），其中少量为协调模板/说明文档，需按 frontmatter 过滤
+- 结构：`<分类目录>/<名称>.md`，部分分类有子目录（如 game-development 下有 blender/godot/unity/unreal-engine 子目录）
+- 每个提示词文件 frontmatter 字段：`name`（中文名）、`description`（中文描述）、`emoji`、`color`
 - 正文为结构化中文提示词（身份/使命/规则/清单等章节）
 - 许可证：MIT
 
@@ -75,7 +74,7 @@ export interface PromptFrontmatter {
 }
 
 export interface PromptMeta {
-  id: string;          // 源文件名 slug，如 engineering-code-reviewer
+  id: string;          // 相对路径去 .md、/ 转 -，如 engineering-engineering-code-reviewer、game-development-unity-unity-architect，保证全局唯一且稳定
   name: string;
   description: string;
   emoji: string;
@@ -99,7 +98,7 @@ export interface PromptListItem {
 
 ### 数据模块 `src/data/prompts-data.ts`（脚本生成）
 
-- 导出 `promptsData: PromptData[]`，约 267 条
+- 导出 `promptsData: PromptData[]`，约 260+ 条（约 288 个 `.md` 文件，缺 frontmatter 的协调/说明文档被过滤）
 - 文件头注释注明：来源仓库、commit、生成时间、`npm run sync:prompts` 重新生成
 - 生成文件不手工编辑，改动一律通过重新运行同步脚本
 
@@ -107,31 +106,33 @@ export interface PromptListItem {
 
 英文目录 → 中文显示名：
 
-| 目录 | 显示名 |
-|------|--------|
-| engineering | 工程 |
-| design | 设计 |
-| marketing | 营销 |
-| academic | 学术 |
-| finance | 金融 |
-| legal | 法务 |
-| hr | 人事 |
-| sales | 销售 |
-| security | 安全 |
-| support | 客服 |
-| testing | 测试 |
-| product | 产品 |
-| game-development | 游戏开发 |
-| gis | 地理信息 |
-| spatial-computing | 空间计算 |
-| project-management | 项目管理 |
-| strategy | 战略 |
-| supply-chain | 供应链 |
-| paid-media | 付费投放 |
-| specialized | 专项 |
-| integrations | 集成 |
+| 目录 | 显示名 | 提示词数 |
+|------|--------|---------|
+| specialized | 专项 | 58 |
+| marketing | 营销 | 42 |
+| engineering | 工程 | 42 |
+| gis | 地理信息 | 12 |
+| security | 安全 | 10 |
+| testing | 测试 | 9 |
+| sales | 销售 | 9 |
+| finance | 金融 | 9 |
+| design | 设计 | 9 |
+| support | 客服 | 7 |
+| project-management | 项目管理 | 7 |
+| paid-media | 付费投放 | 7 |
+| spatial-computing | 空间计算 | 6 |
+| examples | 示例 | 6 |
+| academic | 学术 | 6 |
+| supply-chain | 供应链 | 5 |
+| product | 产品 | 5 |
+| game-development | 游戏开发 | 5（另有子目录嵌套文件） |
+| legal | 法务 | 2 |
+| hr | 人事 | 2 |
+| strategy | 战略 | 1（另有嵌套协调/playbook 文档，按 frontmatter 过滤） |
 
-未映射到的目录名原样显示。
+- `integrations` 目录无顶层提示词文件，仅含嵌套文档，按 frontmatter 过滤决定是否收录
+- `game-development` 子目录（blender/godot/unity/unreal-engine）下的嵌套提示词同样收录，分类归入「游戏开发」
+- 未映射到的目录名原样显示
 
 ### 数据层 `src/lib/prompts.ts`（镜像 src/lib/skills.ts）
 
@@ -149,8 +150,8 @@ export interface PromptListItem {
 ```
 流程:
 1. 拉取源仓库 git tree（gh api repos/jnMetaCode/agency-agents-zh/git/trees/HEAD?recursive=1）
-2. 筛选 20 个分类目录下的 .md 文件
-3. 排除非提示词文件（README / CATALOG / 各目录根说明文件）
+2. 筛选分类目录（含子目录）下的 .md 文件
+3. 排除非提示词文件（README / CATALOG / 顶层说明文档）
 4. 逐文件下载 raw（raw.githubusercontent.com）
 5. gray-matter 解析 frontmatter
 6. 校验 name/description 必填，缺失则跳过并计数
@@ -166,7 +167,7 @@ export interface PromptListItem {
 ### 列表页 `/prompts`
 
 - 复用首页骨架：居中 Hero + 结果计数 + 卡片网格 + 分页 + FAQ
-- Hero：PromptHeroIllustration（新插画）+ 标题「发现让 AI 更懂你的 Prompts」+ 副标题「267 个即插即用的中文 AI 专家角色」+ SearchHero
+- Hero：PromptHeroIllustration（新插画）+ 标题「发现让 AI 更懂你的 Prompts」+ 副标题「即插即用的中文 AI 专家角色」+ SearchHero（数量不硬编码，由结果计数行显示真实总数）
 - 分类标签行：横向滚动 pill（全部 + 各分类中文名），点击切换 `?category=`
 - 卡片网格：`grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5`
 
@@ -229,7 +230,7 @@ export interface PromptListItem {
 
 ## 验收标准
 
-1. `npm run sync:prompts` 成功生成 `prompts-data.ts`，约 267 条，frontmatter 完整
+1. `npm run sync:prompts` 成功生成 `prompts-data.ts`，260+ 条，frontmatter 完整
 2. `/prompts` 列表页正常渲染：卡片、搜索、分类筛选、分页（12/页）
 3. `/prompts/[promptId]` 详情页 SSR 正常，markdown 渲染 + 代码高亮 + 复制正常
 4. 无效 id 返回 404
