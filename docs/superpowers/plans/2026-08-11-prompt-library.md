@@ -88,6 +88,7 @@ export const PROMPT_CATEGORY_MAP: Record<string, string> = {
   legal: "法务",
   hr: "人事",
   strategy: "战略",
+  integrations: "集成",
 };
 
 export function getPromptCategoryLabel(dir: string): string {
@@ -143,7 +144,7 @@ function loadCategoryMap() {
   const block = src.match(/PROMPT_CATEGORY_MAP: Record<string, string> = \{([\s\S]*?)\};/);
   if (!block) throw new Error("无法在 prompt-categories.ts 中找到 PROMPT_CATEGORY_MAP");
   const map = {};
-  for (const [, key, value] of block[1].matchAll(/\b([a-z][a-z0-9-]*):\s*"([^"]*)"/g)) {
+  for (const [, key, value] of block[1].matchAll(/"?([a-z][a-z0-9-]*)"?:\s*"([^"]*)"/g)) {
     map[key] = value;
   }
   return map;
@@ -155,10 +156,17 @@ async function fetchJson(url) {
   return res.json();
 }
 
-async function fetchRaw(path) {
-  const res = await fetch(`${RAW_BASE}/${path}`, { headers: USER_AGENT });
-  if (!res.ok) throw new Error(`GET raw ${path} -> ${res.status}`);
-  return res.text();
+async function fetchRaw(path, retries = 3) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(`${RAW_BASE}/${path}`, { headers: USER_AGENT });
+      if (!res.ok) throw new Error(`GET raw ${path} -> ${res.status}`);
+      return await res.text();
+    } catch (err) {
+      if (attempt === retries) throw err;
+      await new Promise((r) => setTimeout(r, 1000 * attempt));
+    }
+  }
 }
 
 async function main() {
