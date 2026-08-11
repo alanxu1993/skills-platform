@@ -13,20 +13,11 @@ export function Nav() {
     >
       <div className="dark" style={{ display: "none" }} />
       <div className="mx-auto w-full max-w-6xl flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 no-underline">
+        <Link href="/skills" className="flex items-center gap-2.5 no-underline">
           <span className="text-lg font-bold tracking-tight" style={{ color: "var(--text-primary)" }}>
             Skills Platform
           </span>
         </Link>
-
-        <nav className="hidden md:flex items-center gap-4 ml-6">
-          <Link href="/" className="text-sm font-semibold no-underline" style={{ color: "var(--text-primary)" }}>
-            技能
-          </Link>
-          <Link href="/prompts" className="text-sm font-semibold no-underline" style={{ color: "var(--text-primary)" }}>
-            提示词库
-          </Link>
-        </nav>
 
         <div className="flex items-center gap-3">
           <button
