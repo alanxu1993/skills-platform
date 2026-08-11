@@ -19,6 +19,7 @@ export const PROMPT_CATEGORY_MAP: Record<string, string> = {
   "game-development": "游戏开发",
   legal: "法务",
   hr: "人事",
+  integrations: "集成",
   strategy: "战略",
 };
 
