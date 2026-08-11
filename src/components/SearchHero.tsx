@@ -3,7 +3,13 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useEffect, useState } from "react";
 
-export function SearchHero() {
+export function SearchHero({
+  path = "/",
+  placeholder = "搜索技能、标签或关键词...",
+}: {
+  path?: string;
+  placeholder?: string;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -15,7 +21,7 @@ export function SearchHero() {
       params.set("q", value.trim());
     }
     const qs = params.toString();
-    router.push(`/?${qs}`);
+    router.push(`${path}?${qs}`);
   };
 
   useEffect(() => {
@@ -39,7 +45,7 @@ export function SearchHero() {
         <input
           ref={inputRef}
           type="text"
-          placeholder="搜索技能、标签或关键词..."
+          placeholder={placeholder}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
