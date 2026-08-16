@@ -26,7 +26,22 @@ export default async function PromptDetailPage({ params }: PromptDetailProps) {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-8">
+    <div className="mx-auto max-w-4xl px-6 py-10">
+      {/* 面包屑 */}
+      <nav
+        className="flex items-center gap-2 text-sm mb-8"
+        style={{ color: "var(--text-tertiary)" }}
+        aria-label="面包屑"
+      >
+        <Link href="/prompts" className="no-underline hover:opacity-70 transition-opacity">
+          提示词库
+        </Link>
+        <span aria-hidden="true" className="opacity-50">/</span>
+        <span className="font-medium truncate" style={{ color: "var(--text-primary)" }}>
+          {prompt.id}
+        </span>
+      </nav>
+
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-3">
@@ -35,29 +50,28 @@ export default async function PromptDetailPage({ params }: PromptDetailProps) {
             {prompt.id}
           </span>
         </div>
-        <div className="flex items-center gap-3 mb-3">
+        <div className="flex items-center gap-3 mb-4">
           <span className="text-4xl leading-none" aria-hidden="true">{prompt.emoji}</span>
-          <h1 className="text-3xl font-black tracking-tight" style={{ color: "var(--text-primary)" }}>
+          <h1
+            className="text-4xl font-bold tracking-tight"
+            style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}
+          >
             {prompt.name}
           </h1>
         </div>
-        <p className="text-base mb-5" style={{ color: "var(--text-secondary)", fontWeight: 500, lineHeight: 1.7 }}>
+        <p
+          className="text-lg mb-6"
+          style={{ color: "var(--text-secondary)", fontWeight: 500, lineHeight: 1.7, maxWidth: "65ch" }}
+        >
           {prompt.description}
         </p>
 
         <div className="flex items-center gap-3">
           <CopyButton text={prompt.content} label="复制提示词" feedback="提示词已复制到剪贴板" />
-          <Link
-            href="/prompts"
-            className="comic-btn inline-flex items-center px-4 py-2 text-sm font-semibold no-underline"
-            style={{ background: "var(--bg-elv)" }}
-          >
-            返回列表
-          </Link>
         </div>
       </div>
 
-      <div style={{ borderTop: "2px solid var(--divider)" }} className="mb-8" />
+      <div style={{ borderTop: "1px solid var(--divider)" }} className="mb-8" />
 
       <MarkdownPreview content={prompt.content} />
     </div>

@@ -78,10 +78,13 @@ function renderMarkdownInline(text: string): string {
     .replace(/^---$/gm, "<hr />")
     // Blockquote
     .replace(/^> (.+)$/gm, "<blockquote><p>$1</p></blockquote>")
-    // Unordered list
-    .replace(/^- (.+)$/gm, "<li>$1</li>")
-    // Ordered list
-    .replace(/^\d+\. (.+)$/gm, "<li>$1</li>")
+    // List items（支持缩进层级，有序/无序用 data-type 区分）
+    .replace(/^(\s*)([-*]|\d+\.)\s+(.+)$/gm, (_match, ws, marker, item) => {
+      const depth = Math.floor(ws.length / 2);
+      const pad = depth > 0 ? ` style="padding-left:${depth * 20}px"` : "";
+      const type = /^\d+\.$/.test(marker) ? "ol" : "ul";
+      return `<li${pad} data-type="${type}">${item}</li>`;
+    })
     // Table
     .replace(/\|(.+)\|/g, (match) => {
       if (match.includes("---")) return "";
@@ -95,15 +98,17 @@ function renderMarkdownInline(text: string): string {
     // Line breaks within paragraphs
     .replace(/\n/g, "<br />");
 
-  // Wrap consecutive <li> in <ul>/<ol>
-  html = html.replace(/((?:<li>.*?<\/li><br \/>?)+)/g, "<ul>$1</ul>");
+  // Wrap consecutive <li> in <ol>/<ul>
+  html = html.replace(/((?:<li[^>]*data-type="ol"[^>]*>.*?<\/li><br \/>?)+)/g, "<ol>$1</ol>");
+  html = html.replace(/((?:<li[^>]*data-type="ul"[^>]*>.*?<\/li><br \/>?)+)/g, "<ul>$1</ul>");
   html = html.replace(/<\/ul><br \/>?<ul>/g, "");
+  html = html.replace(/<\/ol><br \/>?<ol>/g, "");
 
   // Wrap table content
   html = html.replace(/((?:<tr>.*?<\/tr>(?:<br \/>?)?)+)/g, "<table>$1</table>");
 
   // Wrap in paragraph if not already wrapped
-  if (!html.startsWith("<h") && !html.startsWith("<ul") && !html.startsWith("<table") && !html.startsWith("<blockquote") && !html.startsWith("<hr")) {
+  if (!html.startsWith("<h") && !html.startsWith("<ul") && !html.startsWith("<ol") && !html.startsWith("<table") && !html.startsWith("<blockquote") && !html.startsWith("<hr")) {
     html = `<p>${html}</p>`;
   }
 

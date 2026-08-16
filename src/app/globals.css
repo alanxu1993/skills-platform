@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #F5F5F5;
+  --bg-primary: #FFFFFF;
   --bg-elv: #FFFFFF;
   --text-primary: #1A1C20;
   --text-secondary: #464A50;
@@ -10,14 +10,14 @@
   --brand-soft: #E0E0E0;
   --divider: #D4D4D4;
   --code-bg: #EBEBEB;
-  --control: #DADADA;
-  --control-hover: #C8C8C8;
-  --tag-blue: #4A90D9;
-  --tag-blue-bg: #E8F0FE;
-  --tag-blue-text: #2563EB;
+  --control: #F0F0F0;
+  --control-hover: #E5E5E5;
+  --tag-blue: #C6CACE;
+  --tag-blue-bg: #F2F3F4;
+  --tag-blue-text: #464A50;
   --shadow-1: 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-2: 0 1px 4px rgba(0,0,0,0.06);
-  --shadow-3: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-2: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-3: 0 4px 16px rgba(0,0,0,0.08);
   --navbar-bg: #FFFFFF;
 }
 
@@ -33,12 +33,12 @@
   --code-bg: #202226;
   --control: #303236;
   --control-hover: #3A3C40;
-  --tag-blue: #60A5FA;
-  --tag-blue-bg: #1E3A5F;
-  --tag-blue-text: #60A5FA;
+  --tag-blue: #3A3C40;
+  --tag-blue-bg: #2C2E32;
+  --tag-blue-text: #A0A4A8;
   --shadow-1: 0 1px 2px rgba(0,0,0,0.20);
-  --shadow-2: 0 1px 4px rgba(0,0,0,0.30);
-  --shadow-3: 0 2px 8px rgba(0,0,0,0.35);
+  --shadow-2: 0 2px 8px rgba(0,0,0,0.30);
+  --shadow-3: 0 4px 16px rgba(0,0,0,0.35);
   --navbar-bg: #1A1C20;
 }
 
@@ -61,17 +61,13 @@ body {
   line-height: 1.7;
 }
 
-/* Comic-style thick borders */
+/* 边框：1px 细线，去掉漫画粗边框 */
 .comic-border {
-  border: 2.5px solid #1A1C20;
-  border-radius: 12px;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
 }
 
-.dark .comic-border {
-  border-color: #EAEAEA;
-}
-
-/* Blue tag style */
+/* 中性灰标签（原 tag-blue，去蓝色） */
 .tag-blue {
   display: inline-flex;
   align-items: center;
@@ -81,78 +77,58 @@ body {
   background: var(--tag-blue-bg);
   color: var(--tag-blue-text);
   border-radius: 999px;
-  border: 1.5px solid var(--tag-blue);
+  border: 1px solid var(--tag-blue);
 }
 
-/* Comic card */
+/* 卡片：白底 + 1px 边框 + 极浅阴影，去掉 4px 偏移阴影 */
 .comic-card {
   background: var(--bg-elv);
-  border: 2.5px solid #1A1C20;
-  border-radius: 16px;
-  box-shadow: 4px 4px 0px #1A1C20;
-  transition: all 0.15s ease;
-}
-
-.dark .comic-card {
-  border-color: #EAEAEA;
-  box-shadow: 4px 4px 0px #EAEAEA;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .comic-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #1A1C20;
+  box-shadow: var(--shadow-2);
+  border-color: var(--text-tertiary);
 }
 
-.dark .comic-card:hover {
-  box-shadow: 6px 6px 0px #EAEAEA;
-}
-
-/* Comic search bar */
+/* 搜索框 */
 .comic-search {
-  border: 2.5px solid #1A1C20;
-  border-radius: 14px;
-  box-shadow: 4px 4px 0px #1A1C20;
-  background: var(--bg-elv);
-}
-
-.dark .comic-search {
-  border-color: #EAEAEA;
-  box-shadow: 4px 4px 0px #EAEAEA;
-}
-
-/* Comic button */
-.comic-btn {
-  border: 2px solid #1A1C20;
+  border: 1px solid var(--divider);
   border-radius: 10px;
+  box-shadow: var(--shadow-1);
+  background: var(--bg-elv);
+  transition: border-color 0.15s ease;
+}
+
+.comic-search:focus-within {
+  border-color: var(--text-tertiary);
+}
+
+/* 按钮：去掉偏移阴影和按下回弹 */
+.comic-btn {
+  border: 1px solid var(--divider);
+  border-radius: 8px;
   background: var(--bg-elv);
   color: var(--text-primary);
   font-weight: 500;
-  box-shadow: 3px 3px 0px #1A1C20;
-  transition: all 0.1s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
   cursor: pointer;
 }
 
-.dark .comic-btn {
-  border-color: #EAEAEA;
-  box-shadow: 3px 3px 0px #EAEAEA;
-}
-
 .comic-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0px #1A1C20;
-}
-
-.dark .comic-btn:hover {
-  box-shadow: 4px 4px 0px #EAEAEA;
+  background: var(--control);
+  border-color: var(--text-tertiary);
 }
 
 .comic-btn:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px #1A1C20;
+  background: var(--control-hover);
 }
 
-.dark .comic-btn:active {
-  box-shadow: 1px 1px 0px #EAEAEA;
+.comic-btn:disabled {
+  opacity: 0.3;
 }
 
 /* Prose styles for markdown content */
@@ -184,6 +160,91 @@ body {
   color: var(--text-primary);
 }
 
+.prose-content strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* 无序列表：方块标记 */
+.prose-content ul {
+  margin: 0.75em 0 1em;
+  padding-left: 0;
+  list-style: none;
+}
+
+.prose-content ul li {
+  position: relative;
+  padding-left: 1.4em;
+  margin-bottom: 0.4em;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.prose-content ul li::before {
+  content: "";
+  position: absolute;
+  left: 0.15em;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--brand-1);
+}
+
+/* 有序列表：保留数字 */
+.prose-content ol {
+  margin: 0.75em 0 1em;
+  padding-left: 2em;
+}
+
+.prose-content ol li {
+  margin-bottom: 0.4em;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.prose-content blockquote {
+  margin: 1em 0;
+  padding: 0.6em 1em;
+  border-left: 3px solid var(--brand-1);
+  background: var(--code-bg);
+  border-radius: 0 8px 8px 0;
+}
+
+.prose-content blockquote p {
+  margin-bottom: 0;
+}
+
+.prose-content table {
+  width: 100%;
+  margin: 1em 0;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.prose-content th,
+.prose-content td {
+  border: 1px solid var(--divider);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+
+.prose-content th {
+  background: var(--control);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.prose-content td {
+  color: var(--text-secondary);
+}
+
+.prose-content hr {
+  border: none;
+  border-top: 1px solid var(--divider);
+  margin: 1.5em 0;
+}
+
 .prose-content code {
   font-family: var(--font-mono);
   font-size: 0.85em;
@@ -194,8 +255,8 @@ body {
 
 .prose-content pre {
   margin: 1em 0;
-  border: 2px solid var(--divider);
-  border-radius: 12px;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
   overflow-x: auto;
   background: var(--code-bg) !important;
 }
@@ -207,8 +268,8 @@ body {
 
 .code-block-wrapper {
   margin: 1em 0;
-  border: 2px solid var(--divider);
-  border-radius: 12px;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
   overflow: hidden;
 }
 
@@ -217,7 +278,7 @@ body {
   color: var(--text-tertiary);
   padding: 0.3em 0.75em;
   border-bottom: 1px solid var(--divider);
-  background: var(--bg-alt, #EDEDED);
+  background: var(--code-bg);
   text-transform: lowercase;
 }
 

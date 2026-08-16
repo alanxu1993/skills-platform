@@ -27,7 +27,7 @@ const faqs = [
 
 export function FAQ() {
   return (
-    <div className="mt-14 pt-10" style={{ borderTop: "2px solid var(--divider)" }}>
+    <div className="mt-14 pt-10" style={{ borderTop: "1px solid var(--divider)" }}>
       <h2 className="text-xl font-bold tracking-tight mb-6" style={{ color: "var(--text-primary)" }}>
         常见问题
       </h2>

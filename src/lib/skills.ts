@@ -1,4 +1,5 @@
 import type { SkillData, SkillListItem, SkillFrontmatter } from "@/types/skill";
+import { readStore } from "@/lib/store";
 import { raw as codeReview } from "@/data/skills/code-review";
 import { raw as databaseMigration } from "@/data/skills/database-migration";
 import { raw as markdownToDocx } from "@/data/skills/markdown-to-docx";
@@ -33,20 +34,7 @@ const rawSkills: Record<string, RawSkill> = {
   "sql-optimizer": sqlOptimizer,
 };
 
-export function getAllSkills(): SkillListItem[] {
-  return Object.entries(rawSkills).map(([id, skill]) => ({
-    id,
-    name: skill.frontmatter.name,
-    description: skill.frontmatter.description,
-    category: skill.frontmatter.category,
-    tags: skill.frontmatter.tags,
-  }));
-}
-
-export function getSkillById(id: string): SkillData | null {
-  const skill = rawSkills[id];
-  if (!skill) return null;
-
+function toSkillData(id: string, skill: RawSkill): SkillData {
   return {
     id,
     name: skill.frontmatter.name,
@@ -58,10 +46,45 @@ export function getSkillById(id: string): SkillData | null {
   };
 }
 
+/** 静态源码数据 + 运行时后台覆盖，合并后的全部技能（含正文与附件） */
+export function getAllSkillData(): SkillData[] {
+  return getEffectiveSkills();
+}
+
+function getEffectiveSkills(): SkillData[] {
+  const store = readStore();
+  const deleted = new Set(store.deletedSkillIds);
+  const map = new Map<string, SkillData>();
+
+  for (const [id, skill] of Object.entries(rawSkills)) {
+    if (deleted.has(id)) continue;
+    map.set(id, toSkillData(id, skill));
+  }
+  for (const skill of store.skills) {
+    map.set(skill.id, skill);
+  }
+
+  return Array.from(map.values());
+}
+
+export function getAllSkills(): SkillListItem[] {
+  return getEffectiveSkills().map((s) => ({
+    id: s.id,
+    name: s.name,
+    description: s.description,
+    category: s.category,
+    tags: s.tags,
+  }));
+}
+
+export function getSkillById(id: string): SkillData | null {
+  return getEffectiveSkills().find((s) => s.id === id) ?? null;
+}
+
 export function getAllCategories(): string[] {
   const categories = new Set<string>();
-  for (const skill of Object.values(rawSkills)) {
-    categories.add(skill.frontmatter.category);
+  for (const skill of getEffectiveSkills()) {
+    categories.add(skill.category);
   }
   return Array.from(categories).sort();
 }

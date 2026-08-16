@@ -16,8 +16,8 @@ export function CopyButton({ text, label, feedback = "复制成功" }: CopyButto
         style: {
           background: "var(--bg-elv)",
           color: "var(--text-primary)",
-          border: "2px solid #1A1C20",
-          borderRadius: "10px",
+          border: "1px solid var(--divider)",
+          borderRadius: "8px",
           fontSize: "14px",
           fontWeight: 500,
         },
@@ -27,8 +27,8 @@ export function CopyButton({ text, label, feedback = "复制成功" }: CopyButto
         style: {
           background: "var(--bg-elv)",
           color: "var(--text-primary)",
-          border: "2px solid #1A1C20",
-          borderRadius: "10px",
+          border: "1px solid var(--divider)",
+          borderRadius: "8px",
           fontSize: "14px",
         },
       });

@@ -71,6 +71,28 @@ npm install --production
 npm run start
 ```
 
+### ⚠️ 关键：修复 shiki 符号链接
+
+Turbopack 构建时会在 `.next/node_modules/` 生成一个指向**本地 Windows 绝对路径**的符号链接（如 `shiki-<hash> -> /f/Study share/skill-platfom/node_modules/shiki`）。上传到 Linux 后该路径失效，导致技能详情页 500（shiki 高亮加载失败）。
+
+解压后必须把它重定向到服务器真实路径：
+
+```bash
+# 查看需要修复的链接
+ls -la .next/node_modules/
+
+# 全部重建为指向服务器 node_modules
+for link in .next/node_modules/*; do
+  real="$(readlink "$link")"
+  [ -z "$real" ] && continue
+  name="$(basename "$link")"
+  rm "$link"
+  ln -s "/root/skills-platform/node_modules/$name" "$link"
+done
+```
+
+验证：`node --input-type=module -e "import('shiki-<hash>')"` 应能成功解析。
+
 ### 一键脚本
 
 在服务器上执行：
@@ -268,8 +290,25 @@ pm2 status
 |--------|------|--------|
 | `NODE_ENV` | 运行环境 | `production` |
 | `PORT` | 端口号 | `3002` |
+| `DATA_FILE` | 后台运行时数据文件路径（JSON） | `<项目目录>/data/store.json` |
+| `ADMIN_PASSWORD` | 后台管理密码（设置后 /admin 需密码） | 未设置（后台开放） |
 
-当前项目无需额外环境变量，所有数据为本地 Mock。
+## 后台运行时数据（/admin 增删改）
+
+后台对技能的增删改写入 `DATA_FILE` 指向的 JSON 文件（默认 `<项目目录>/data/store.json`），
+读取层在启动后按请求合并静态源码数据与运行时覆盖，**无需重新构建即可生效**。
+
+⚠️ 重新部署时注意：
+
+- 打包上传**会覆盖** `data/store.json`。建议在服务器上把 `DATA_FILE` 指到项目目录**之外**，
+  例如 `/root/skills-platform-data/store.json`，并在启动前创建该目录：
+
+  ```bash
+  mkdir -p /root/skills-platform-data
+  DATA_FILE=/root/skills-platform-data/store.json nohup npm run start > .server.log 2>&1 &
+  ```
+
+- 也可在打包时排除 `data`：`tar --exclude=node_modules --exclude=.next/cache --exclude=data -czf ...`
 
 ## 部署检查清单
 

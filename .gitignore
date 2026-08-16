@@ -38,4 +38,11 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# 后台运行时数据（JSON 持久化）
+data/store.json
+data/
 next-env.d.ts
+
+# Claude Code 本地配置（含服务器 IP / SSH key 路径等敏感信息）
+.claude/

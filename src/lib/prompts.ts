@@ -1,8 +1,30 @@
 import type { PromptData, PromptListItem } from "@/types/prompt";
+import { readStore } from "@/lib/store";
 import { promptsData } from "@/data/prompts-data";
 
+/** 静态源码数据 + 运行时后台覆盖，合并后的全部提示词（含正文） */
+export function getAllPromptData(): PromptData[] {
+  return getEffectivePrompts();
+}
+
+function getEffectivePrompts(): PromptData[] {
+  const store = readStore();
+  const deleted = new Set(store.deletedPromptIds);
+  const map = new Map<string, PromptData>();
+
+  for (const prompt of promptsData) {
+    if (deleted.has(prompt.id)) continue;
+    map.set(prompt.id, prompt);
+  }
+  for (const prompt of store.prompts) {
+    map.set(prompt.id, prompt);
+  }
+
+  return Array.from(map.values());
+}
+
 export function getAllPrompts(): PromptListItem[] {
-  return promptsData.map((p) => ({
+  return getEffectivePrompts().map((p) => ({
     id: p.id,
     name: p.name,
     description: p.description,
@@ -13,11 +35,11 @@ export function getAllPrompts(): PromptListItem[] {
 }
 
 export function getPromptById(id: string): PromptData | null {
-  return promptsData.find((p) => p.id === id) ?? null;
+  return getEffectivePrompts().find((p) => p.id === id) ?? null;
 }
 
 export function getAllPromptCategories(): string[] {
-  return Array.from(new Set(promptsData.map((p) => p.category))).sort();
+  return Array.from(new Set(getEffectivePrompts().map((p) => p.category))).sort();
 }
 
 export function searchPrompts(

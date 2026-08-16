@@ -9,7 +9,7 @@ export function Nav() {
   return (
     <header
       className="h-14 flex items-center px-6"
-      style={{ background: "var(--navbar-bg)", borderBottom: "2px solid #1A1C20" }}
+      style={{ background: "var(--navbar-bg)", borderBottom: "1px solid var(--divider)" }}
     >
       <div className="dark" style={{ display: "none" }} />
       <div className="mx-auto w-full max-w-6xl flex items-center justify-between">
@@ -20,6 +20,16 @@ export function Nav() {
         </Link>
 
         <div className="flex items-center gap-3">
+          <Link
+            href="/admin"
+            className="comic-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-sm no-underline"
+            style={{ background: "var(--bg-elv)" }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+            管理
+          </Link>
           <button
             onClick={toggleTheme}
             className="comic-btn flex items-center gap-1.5 px-3 py-1.5 text-sm"
